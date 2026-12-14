@@ -4,7 +4,7 @@ namespaces = false
 [project]
 name = "Islandora Workbench larkm scripts"
 version = "1.0.0"
-description = "A lightweight ARK manager"
+description = "Scripts to integrate larkm into Islandora Workbench workflows."
 requires-python = ">=3.10"
 dependencies = [
     "requests",

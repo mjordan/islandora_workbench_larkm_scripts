@@ -16,7 +16,7 @@ This three-stage approach to creating ARKs for Islandora objects (populating the
 
 ## Installation
 
-Run `python -m pip install .`
+Run `python -m pip install .` or your preferred usage of `pip`.
 
 ## Usage
 
@@ -37,6 +37,8 @@ preprocessors: [field_identifier: 'python /home/mark/hacking/islandora_workbench
 node_post_create: ['python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_persist_to_queue.py']
 shutdown: ['python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_larkm.py']
 ```
+
+`larkm_populate_larkm.py` can also be run as a standalone script, outside of Workbench if desired. In this case the path to the Workbench configuration file is passed as the sole command-line argument to the script.
 
 ### 2. Defining configuration settings for the scripts
 
