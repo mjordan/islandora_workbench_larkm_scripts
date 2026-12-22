@@ -110,7 +110,7 @@ larkm_multivalue_separator: '|'
 
 ## Configuring Islandora Workbench to add the ARK field to your input CSV
 
-You can use Islandora Workbench's "CSV field templates" to add a field to your Workbench input CSV in configuration, than populate that added field using the CSV field preprocessor configuration described above.
+You can use Islandora Workbench's [CSV field templates](https://mjordan.github.io/islandora_workbench_docs/field_templates/) to add a field to your Workbench input CSV in configuration, than populate that added field using the CSV field preprocessor configuration described above.
 
 To add the new column to your input CSV, add the following csv_field_template to your Workbench config:
 
