@@ -108,6 +108,25 @@ larkm_queue_path: larkm_queue
 larkm_multivalue_separator: '|'
 ```
 
+## Configuring Islandora Workbench to add the ARK field to your input CSV
+
+You can use Islandora Workbench's "CSV field templates" to add a field to your Workbench input CSV in configuration, than populate that added field using the CSV field preprocessor configuration described above.
+
+To add the new column to your input CSV, add the following csv_field_template to your Workbench config:
+
+```yaml
+csv_field_templates:
+ - field_sfu_ark_pid: ''
+ ```
+
+Note that the new field is assigned an empty (`''`) value.
+
+This configuration will add the column `field_sfu_ark_pid` to your input CSV with an empty value in each row, which is then populated by the `preprocessor` configuration:
+
+```yaml
+preprocessors: [field_sfu_ark_pid: 'python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_populate_node.py']
+```
+
 ## Populating larkm with ARKs for existing Islandora nodes
 
 As explained above, configuring `larkm_populate_node.py`, `larkm_persist_to_queue.py`, and `larkm_populate_larkm.py` as Workbdench hook scripts registers ARKs in larkm immediately after the Islandora nodes are created. But what if you want to create ARKs for existing nodes and register them with larkm?
@@ -120,7 +139,7 @@ Note that if you are retroactively generating ARKs for a large number of nodes, 
 
 ## Using this approach with ARK managers other than larkm
 
-The pattern of using Islandora Workbench's hooks to create ARKs and persist them to their nodes and to an ARK manager would work with ARK managers other than larkm. The only script that interacts with larkm is `larkm_populate_larkm.py`, and that interaction is limited to using larkm's REST interface to persist the ARKs. Adapting this pattern for use with other ARK managers with REST interfaces, such as UT Scarborough's [ARKs Service](https://github.com/digitalutsc/arks-service/wiki), will likely only require modifying the `larkm_populate_larkm.py` script to issue the required HTTP requests.
+This method of using Islandora Workbench's hooks to create ARKs and persist them to their nodes and to an ARK manager would work with ARK managers other than larkm. The only script that interacts with larkm is `larkm_populate_larkm.py`, and that interaction is limited to using larkm's REST interface to persist the ARKs. Adapting this pattern for use with other ARK managers with REST interfaces, such as UT Scarborough's [ARKs Service](https://github.com/digitalutsc/arks-service/wiki), will likely only require modifying the `larkm_populate_larkm.py` script to issue the required HTTP requests.
 
 
 ## License
