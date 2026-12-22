@@ -1,5 +1,5 @@
-"""Sample script to process items in the Persist Queue populated by the
-workbench_queue_sample_enqueue_node_id.py script.
+"""Islandora Workbench shutdown script that persists ARKS in larkm
+from data in the persistent queue written by larkm_persist_to_queue.py.
 """
 
 import sys
@@ -15,6 +15,9 @@ config_file_path = sys.argv[1].strip()
 yaml = YAML()
 with open(config_file_path, "r") as stream:
     config = yaml.load(stream)
+
+print(config["larkm_queue_path"])
+
 
 logging.basicConfig(
     filename=config["arks_log_file_path"],
@@ -36,7 +39,7 @@ if q.empty() is True:
     logging.info(message)
     sys.exit(message)
 
-larkm_host = config["larkm_host"].rstrip("/")
+larkm_host = config["larkm_host_local"].rstrip("/")
 endpoint = f"{larkm_host}/larkm"
 headers = {"Content-Type": "application/json", "Authorization": larkm_api_key}
 

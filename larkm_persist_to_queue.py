@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """Islandora Workbench post-node-create script that adds data to a persistent
-   queue for use by the Workbench shutdown script larkm_create_arks.py script.
+queue for later use by the Workbench shutdown script larkm_create_arks.py script.
 """
 
 import sys
@@ -73,14 +73,15 @@ def get_erc_when(node):
         return config["larkm_multivalue_separator"].join(when_list)
 
 
-
 # Main script logic.
 
 ark_field = config["drupal_ark_field"]
+
 if http_response_code == "201":
     data = dict()
     data["node_id"] = entity["nid"][0]["value"]
     data["title"] = entity["title"][0]["value"]
+
     # Assumes that the ARK is the first (or only) value in the field.
     if len(entity[config["drupal_ark_field"]]) > 0:
         data["ark"] = entity[config["drupal_ark_field"]][0]["value"]
@@ -98,3 +99,7 @@ if http_response_code == "201":
         logging.info(f"Data {data} persisted to queue.")
     except Exception as e:
         logging.error(e)
+else:
+    logging.error(
+        f'Attempt to persist larkm data to queue {config["larkm_queue_path"]} for {entity["title"][0]["value"]} skipped. HTTP status code for creating the node: {http_response_code}.'
+    )

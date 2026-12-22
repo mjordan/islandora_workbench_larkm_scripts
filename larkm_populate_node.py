@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Islandora Workbench field preprocessor script that composes ARK identifiers for nodes
+"""Islandora Workbench field preprocessor script that assembles ARK identifiers for nodes
 and adds them to the input CSV. Works in conjuction with the larkm_post_node_create.py
 and larkm_shutdown_script.py scripts.
 """
@@ -34,6 +34,9 @@ def generate_identifier():
     return uuid_without_hypens[:12]
 
 
-ark_url = f'{config["larkm_host"].rstrip("/")}/ark:{config["larkm_naan"]}/{config["larkm_shoulder"]}{generate_identifier()}'
+ark_url = f'{config["ark_resolver_global"].rstrip("/")}/ark:{config["larkm_naan"]}/{config["larkm_shoulder"]}{generate_identifier()}'
 
+# This prints to standard output, which is captured by
+# Workbench for logging, etc. purposes. It is not printed
+# to the console.
 print(ark_url)

@@ -4,7 +4,7 @@ A set of scripts to use with Islandora Workbench to assign ARKs to objects creat
 - `larkm_persist_to_queue.py`: This post-node-create script adds the node ID and data used in the ARK to a persistent queue.
 - `larkm_populate_larkm.py`: This shutdown script iterates through the queue and registers the ARK with larkm. Can also be run outside of Workbench if desired; in this case the path to the Workbench configuration file is passed as the sole command-line argument to the script.
 
-This three-stage approach to creating ARKs for Islandora objects (populating the input CSV with ARKs, storing node IDs and ARK metadata in a persistent queue, and in a final step populating larkm from that queue) is intended to provide a fault-tolerant approach to assigning ARKs as early as possible in the objects' lifecycle, specifically without having to generate the ARKs after they are created and then update the objects with them. The ARKs are registered with larkm during the same Workbench job that creates the objects.
+This three-stage approach to creating ARKs for Islandora objects (populating the input CSV with ARKs, storing node IDs and ARK metadata in a persistent queue, and in a final step populating larkm from that queue) is intended to provide a fault-tolerant approach to assigning ARKs as early as possible in the objects' lifecycle, specifically without having to generate the ARKs after they are created and then update the objects with them. The ARKs are minted, persited back to their target items in Islandora, and registered with larkm during the same Workbench job that creates the objects. The last step, registering the ARKs with larkm, can be separated from the first two steps, if desired.
 
 ## Requirements
 
@@ -16,7 +16,9 @@ This three-stage approach to creating ARKs for Islandora objects (populating the
 
 ## Installation
 
-Run `python -m pip install .` or your preferred usage of `pip`.
+Run `python -m pip install .`
+
+or your preferred usage of `pip`.
 
 ## Usage
 
@@ -38,7 +40,15 @@ node_post_create: ['python /home/mark/hacking/islandora_workbench_larkm_scripts/
 shutdown: ['python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_larkm.py']
 ```
 
-`larkm_populate_larkm.py` can also be run as a standalone script, outside of Workbench if desired. In this case the path to the Workbench configuration file is passed as the sole command-line argument to the script.
+On Windows, your paths to the scripts can look like this:
+
+```
+preprocessors: [field_sfu_ark_pid: 'python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_populate_node.py']
+node_post_create: ['python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_persist_to_queue.py']
+shutdown: ['python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_populate_larkm.py']
+```
+
+`larkm_populate_larkm.py` can also be run as a standalone script, outside of Workbench if desired. In this case the path to the Workbench configuration file is passed as the sole command-line argument to the script. If run `larkm_populate_larkm.py` in this way, be sure the `larkm_queue_path` setting in your Workbench config specifies an absolute path.
 
 ### 2. Defining configuration settings for the scripts
 
@@ -49,8 +59,9 @@ arks_log_file_path: /home/mark/hacking/islandora_workbench_larkm_scripts/arks.lo
 drupal_ark_field: field_identifier
 drupal_when_field: field_edtf_date
 drupal_who_field: field_linked_agent
-larkm_host: http://127.0.0.1:8000
-larkm_api_key: 8d3ad3da-c3e8-4145-8fc4-b84f03a5c87a
+larkm_host_local: https://mylarkmhost.org
+ark_resolver_global: https://n2t.net
+larkm_api_key: key_70e5bf0c-e930-42fb-b1f2-0c99f8197c4c
 larkm_naan: 19837
 larkm_shoulder: x2
 larkm_queue_path: /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_queue
@@ -61,12 +72,13 @@ larkm_multivalue_separator: |
 - `drupal_ark_field`: The machine name of the field on your target content type where the node's ARK has been stored. Assumes that the ARK is the first (or only) value in the field.
 - `drupal_when_field`: The machine name of the field on your target content type where the node's date is stored; multiple values from this field are joined into a single string using the character defined in the "larkm_multivalue_separator" setting. Assumes that the field is of EDTF type.
 - `drupal_who_field`: The machine name of the field on your target content type where names are stored; multiple values from this field are joined into a single string using the character defined in the "larkm_multivalue_separator" setting. Assumes that the field is of typed relation type.
-- `larkm_host`: The hostname of your larkm server, including the leading "https://". A trailing `/` is ignored.
+- `larkm_host_local`: The hostname of your local larkm server, including the leading "https://". A trailing `/` is ignored.
+- `ark_resolver_global`: The hostname of the an ARK resolver that you want to appear in the ARKs persisted back into the target nodes in Drupal, including the leading "https://". A trailing `/` is ignored. Most common value will be "https://n2t.net". This can be the same value that you assign to `larkm_host_local`, if you want your local larkm resolver to be the host that appears in your Drupal nodes.
 - `larkm_api_key`: The API key to use when creating ARKs in larkm. Note that you will need to make sure that the IP address of the computer running Islandora Workbench is included in the larkm configuration setting "trusted_ips". If you provide an absolute path to a single-line file containing an API key, the scripts will read the key from that file.
 - `larkm_naan`: The NAAN to use.
 - `larkm_shoulder`: The shoulder to use.
-- `larkm_queue_path`: Absolute path to the persistent queue file.
-- `larkm_multivalue_separator`: The character used to join repeated values in the "who" and "when" ARK fields.
+- `larkm_queue_path`: Absolute or relative (to the `islandora_workbench1 directory) path to the persistent queue directory. Created automatically if doesn't exist.
+- `larkm_multivalue_separator`: The character used to join repeated values in the "who" and "when" ARK fields. A character that is usually escaped within double quotes, such as a `|`, should be wrapped in single quotes.
 
 A minimal, but complete, Workbench configuration file incorporating the two sections above is:
 
@@ -86,13 +98,14 @@ arks_log_file_path: /home/mark/hacking/islandora_workbench_larkm_scripts/arks.lo
 drupal_ark_field: field_identifier
 drupal_when_field: field_edtf_date
 drupal_who_field: field_linked_agent
-larkm_host: http://127.0.0.1:8000
-larkm_api_key: myapikey
+larkm_host_local: https://mylarkmhost.org
+ark_resolver_global: https://n2t.net
+larkm_api_key: key_70e5bf0c-e930-42fb-b1f2-0c99f8197c4c
 # larkm_api_key: /home/mark/larkm_api.txt
 larkm_naan: 19837
 larkm_shoulder: x9
-larkm_queue_path: /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_queue
-larkm_multivalue_separator: |
+larkm_queue_path: larkm_queue
+larkm_multivalue_separator: '|'
 ```
 
 ## Populating larkm with ARKs for existing Islandora nodes
