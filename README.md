@@ -35,7 +35,7 @@ Two sections of your Workbench config file need to be configured: 1) the hooks a
 This configuration is no different from configuring any other Workbench "hook" scripts.
 
 ```
-preprocessors: [field_identifier: 'python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_node.py']
+preprocessors: [field_ark: 'python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_node.py']
 node_post_create: ['python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_persist_to_queue.py']
 shutdown: ['python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_larkm.py']
 ```
@@ -43,7 +43,7 @@ shutdown: ['python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_po
 On Windows, your paths to the scripts can look like this:
 
 ```
-preprocessors: [field_sfu_ark_pid: 'python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_populate_node.py']
+preprocessors: [field_ark: 'python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_populate_node.py']
 node_post_create: ['python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_persist_to_queue.py']
 shutdown: ['python C:\LocalApps\islandora_workbench_larkm_scripts\larkm_populate_larkm.py']
 ```
@@ -56,7 +56,7 @@ The settings described below are not standard Workbench configuration settings; 
 
 ```
 arks_log_file_path: /home/mark/hacking/islandora_workbench_larkm_scripts/arks.log
-drupal_ark_field: field_identifier
+drupal_ark_field: field_ark
 drupal_when_field: field_edtf_date
 drupal_who_field: field_linked_agent
 larkm_host_local: https://mylarkmhost.org
@@ -73,11 +73,11 @@ larkm_multivalue_separator: |
 - `drupal_when_field`: The machine name of the field on your target content type where the node's date is stored; multiple values from this field are joined into a single string using the character defined in the "larkm_multivalue_separator" setting. Assumes that the field is of EDTF type.
 - `drupal_who_field`: The machine name of the field on your target content type where names are stored; multiple values from this field are joined into a single string using the character defined in the "larkm_multivalue_separator" setting. Assumes that the field is of typed relation type.
 - `larkm_host_local`: The hostname of your local larkm server, including the leading "https://". A trailing `/` is ignored.
-- `ark_resolver_global`: The hostname of the an ARK resolver that you want to appear in the ARKs persisted back into the target nodes in Drupal, including the leading "https://". A trailing `/` is ignored. Most common value will be "https://n2t.net". This can be the same value that you assign to `larkm_host_local`, if you want your local larkm resolver to be the host that appears in your Drupal nodes.
+- `ark_resolver_global`: The hostname of the ARK resolver that you want to appear in the ARKs persisted back into the target nodes in Drupal, including the leading "https://". A trailing `/` is ignored. Most common value will be "https://n2t.net". This can be the same value that you assign to `larkm_host_local`, if you want your local larkm resolver to be the host that appears in the ARK strings stored in your Drupal nodes.
 - `larkm_api_key`: The API key to use when creating ARKs in larkm. Note that you will need to make sure that the IP address of the computer running Islandora Workbench is included in the larkm configuration setting "trusted_ips". If you provide an absolute path to a single-line file containing an API key, the scripts will read the key from that file.
 - `larkm_naan`: The NAAN to use.
 - `larkm_shoulder`: The shoulder to use.
-- `larkm_queue_path`: Absolute or relative (to the `islandora_workbench1 directory) path to the persistent queue directory. Created automatically if doesn't exist.
+- `larkm_queue_path`: Absolute or relative (to the `islandora_workbench` directory) path to the persistent queue directory. Created automatically if doesn't exist.
 - `larkm_multivalue_separator`: The character used to join repeated values in the "who" and "when" ARK fields. A character that is usually escaped within double quotes, such as a `|`, should be wrapped in single quotes.
 
 A minimal, but complete, Workbench configuration file incorporating the two sections above is:
@@ -90,12 +90,12 @@ password: password
 input_csv: metadata.csv
 allow_adding_terms: true
 
-preprocessors: ["field_identifier: python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_node.py"]
+preprocessors: [field_ark: "python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_node.py"]
 node_post_create: ["python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_persist_to_queue.py"]
 shutdown: ["python /home/mark/hacking/islandora_workbench_larkm_scripts/larkm_populate_larkm.py"]
 
 arks_log_file_path: /home/mark/hacking/islandora_workbench_larkm_scripts/arks.log
-drupal_ark_field: field_identifier
+drupal_ark_field: field_ark
 drupal_when_field: field_edtf_date
 drupal_who_field: field_linked_agent
 larkm_host_local: https://mylarkmhost.org
