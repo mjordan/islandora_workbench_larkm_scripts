@@ -16,9 +16,10 @@ This three-stage approach to creating ARKs for Islandora objects (populating the
 
 ## Installation
 
-Run `python -m pip install .`
+Clone the Github repo: `git clone https://github.com/mjordan/islandora_workbench_larkm_scripts.git`
+Within the `islandora_workbench_larkm_scripts` directory, run `python -m pip install --target . -r requirements.txt`
 
-or your preferred usage of `pip`.
+This installs the libraries listed in "requirements.txt" into the `islandora_workbench_larkm_scripts` directory. This method of installing Python libraries is recommended due to the way Islandora Workbench calls hook scripts.
 
 ## Usage
 
